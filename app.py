@@ -2,9 +2,8 @@ import streamlit as st
 import pandas as pd
 
 st.set_page_config(
-    page_title="Workers' Compensation Risk Dashboard",
-    page_icon="📊",
-    layout="wide"
+    page_title="Workers' Compensation Risk Dashboard",
+    layout="wide"
 )
 
 st.title("Workers' Compensation Injury Risk Dashboard")
