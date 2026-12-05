@@ -2,23 +2,48 @@
 import streamlit as st
 import pandas as pd
 
-# --------------------------------------------------
-# Page Configuration
-# --------------------------------------------------
+# ==================================================
+# 1. PAGE CONFIGURATION
+# ==================================================
+
 st.set_page_config(
     page_title="Workers' Compensation Risk Analytics",
     page_icon="📊",
-    layout="wide"
+    layout="centered",
+    initial_sidebar_state="collapsed"
 )
 
-# --------------------------------------------------
-# Dashboard Styling
-# --------------------------------------------------
+# ==================================================
+# 2. DASHBOARD STYLING
+# ==================================================
+
 st.markdown("""
 <style>
+
     .block-container {
+        max-width: 850px;
         padding-top: 2rem;
         padding-bottom: 2rem;
+    }
+
+    h1 {
+        font-size: 36px !important;
+        color: #17365D !important;
+    }
+
+    h2 {
+        font-size: 28px !important;
+        color: #17365D !important;
+    }
+
+    h3 {
+        font-size: 24px !important;
+        color: #17365D !important;
+    }
+
+    p, label, li {
+        font-size: 18px !important;
+        line-height: 1.5;
     }
 
     [data-testid="stMetric"] {
@@ -28,28 +53,96 @@ st.markdown("""
         border-radius: 12px;
     }
 
-    [data-testid="stMetricLabel"],
-    [data-testid="stMetricValue"] {
-        color: #17365D;
+    [data-testid="stMetricLabel"] p {
+        font-size: 18px !important;
+        color: #17365D !important;
     }
 
-    h1, h2, h3 {
-        color: #17365D;
+    [data-testid="stMetricValue"] {
+        font-size: 34px !important;
+        color: #17365D !important;
     }
+
+    [data-testid="stCaptionContainer"] p {
+        font-size: 16px !important;
+    }
+
+    [data-testid="stSidebar"] p {
+        font-size: 17px !important;
+    }
+
+    .summary-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 18px;
+        margin-bottom: 16px;
+        background-color: white;
+        color: #243447;
+    }
+
+    .summary-table th {
+        background-color: #17365D;
+        color: white;
+        padding: 12px;
+        text-align: left;
+    }
+
+    .summary-table td {
+        padding: 12px;
+        border-bottom: 1px solid #D6E2EF;
+    }
+
+    .risk-card {
+        padding: 16px;
+        margin-bottom: 12px;
+        border-radius: 8px;
+        font-size: 18px;
+        line-height: 1.5;
+    }
+
+    .low-risk {
+        background-color: #E8F5E9;
+        border-left: 6px solid #2E7D32;
+        color: #1B5E20;
+    }
+
+    .moderate-risk {
+        background-color: #FFF4D6;
+        border-left: 6px solid #D69E00;
+        color: #795500;
+    }
+
+    .high-risk {
+        background-color: #FDE8E8;
+        border-left: 6px solid #C62828;
+        color: #922020;
+    }
+
 </style>
 """, unsafe_allow_html=True)
 
-# --------------------------------------------------
-# Historical Risk Distribution
-# --------------------------------------------------
+
+# ==================================================
+# 3. HISTORICAL DATA AND MODEL RESULTS
+# ==================================================
+
 risk_data = pd.DataFrame({
     "Risk Category": ["Low", "Moderate", "High"],
     "Claims": [170120, 47620, 2562]
 })
 
+total_claims = risk_data["Claims"].sum()
+
 risk_data["Percentage"] = (
-    risk_data["Claims"] / risk_data["Claims"].sum() * 100
+    risk_data["Claims"] / total_claims * 100
 ).round(2)
+
+# Consistent risk category colors
+risk_colors = {
+    "Low": "#2E7D32",
+    "Moderate": "#D69E00",
+    "High": "#C62828"
+}
 
 # Previously reported validation results
 results = pd.DataFrame({
@@ -63,130 +156,291 @@ results = pd.DataFrame({
     "Balanced Accuracy (%)": [54.78, 58.72, 50.80, 41.49]
 })
 
-# --------------------------------------------------
-# Sidebar Navigation
-# --------------------------------------------------
+
+# ==================================================
+# 4. REUSABLE VISUALIZATION FUNCTIONS
+# ==================================================
+
+# Display a readable HTML table
+def display_table(data):
+
+    table_html = data.to_html(
+        index=False,
+        classes="summary-table",
+        border=0,
+        escape=True
+    )
+
+    st.markdown(
+        table_html,
+        unsafe_allow_html=True
+    )
+
+
+# Display horizontal bars for injury risk
+def display_risk_chart(data, metric="Percentage"):
+
+    for _, row in data.iterrows():
+
+        category = row["Risk Category"]
+        claims = row["Claims"]
+        percentage = row["Percentage"]
+        color = risk_colors[category]
+
+        if metric == "Claims":
+            value = f"{claims:,} claims"
+            width = claims / total_claims * 100
+        else:
+            value = f"{percentage:.2f}%"
+            width = percentage
+
+        st.markdown(f"""
+        <div style="
+            margin-top: 16px;
+            margin-bottom: 20px;
+        ">
+
+            <div style="
+                display: flex;
+                justify-content: space-between;
+                font-size: 20px;
+                font-weight: 600;
+            ">
+                <span>{category} Risk</span>
+                <span>{value}</span>
+            </div>
+
+            <div style="
+                background-color: #E8EDF2;
+                height: 30px;
+                border-radius: 5px;
+                margin-top: 8px;
+            ">
+
+                <div style="
+                    width: {width}%;
+                    height: 30px;
+                    background-color: {color};
+                    border-radius: 5px;
+                ">
+                </div>
+
+            </div>
+
+            <div style="
+                font-size: 16px;
+                margin-top: 5px;
+            ">
+                {claims:,} claims | {percentage:.2f}% of all claims
+            </div>
+
+        </div>
+        """, unsafe_allow_html=True)
+
+
+# Display horizontal bars for model performance
+def display_model_chart(data, metric):
+
+    ranked_data = data.sort_values(
+        metric,
+        ascending=False
+    )
+
+    for _, row in ranked_data.iterrows():
+
+        model = row["Model"]
+        value = row[metric]
+
+        st.markdown(f"""
+        <div style="
+            margin-top: 16px;
+            margin-bottom: 22px;
+        ">
+
+            <div style="
+                display: flex;
+                justify-content: space-between;
+                font-size: 19px;
+                font-weight: 600;
+            ">
+                <span>{model}</span>
+                <span>{value:.2f}%</span>
+            </div>
+
+            <div style="
+                background-color: #E8EDF2;
+                height: 30px;
+                border-radius: 5px;
+                margin-top: 8px;
+            ">
+
+                <div style="
+                    width: {value}%;
+                    height: 30px;
+                    background-color: #376A9E;
+                    border-radius: 5px;
+                ">
+                </div>
+
+            </div>
+
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.caption("Bar scale: 0–100%")
+
+
+# Display definitions of the three risk categories
+def display_risk_definitions():
+
+    st.subheader("Understanding Risk Categories")
+
+    st.markdown("""
+    <div class="risk-card low-risk">
+        <strong>Low Risk</strong><br>
+        Neither fracture nor multiple-body-part injury
+        indicator is present.
+    </div>
+
+    <div class="risk-card moderate-risk">
+        <strong>Moderate Risk</strong><br>
+        Either fracture or multiple-body-part injury
+        indicator is present.
+    </div>
+
+    <div class="risk-card high-risk">
+        <strong>High Risk</strong><br>
+        Both fracture and multiple-body-part injury
+        indicators are present.
+    </div>
+    """, unsafe_allow_html=True)
+
+
+# ==================================================
+# 5. SIDEBAR NAVIGATION
+# ==================================================
+
 with st.sidebar:
 
     st.title("📊 Risk Analytics")
 
     st.caption("Workers' Compensation")
+
     st.divider()
 
     page = st.radio(
         "Navigate",
         [
-            "🏠 Executive Overview",
-            "📈 Injury Risk Analysis",
-            "🤖 Model Comparison",
-            "ℹ️ About the Project"
+            "Executive Overview",
+            "Injury Risk Analysis",
+            "Model Comparison",
+            "About the Project"
         ]
     )
 
     st.divider()
 
     st.markdown("**University of San Diego**")
-    st.caption("ADS 599 | Applied Data Science Capstone")
+
+    st.caption(
+        "ADS 599 | Applied Data Science Capstone"
+    )
 
     st.markdown(
         "[View GitHub Repository]"
-        "(https://github.com/Sushma-Kafle/ADS-599-Capstone-Project)"
+        "(https://github.com/Sushma-Kafle/"
+        "ADS-599-Capstone-Project)"
     )
 
-# --------------------------------------------------
-# PAGE 1: Executive Overview
-# --------------------------------------------------
-if page == "🏠 Executive Overview":
+
+# ==================================================
+# 6. EXECUTIVE OVERVIEW
+# ==================================================
+
+if page == "Executive Overview":
 
     st.title("Workers' Compensation Risk Analytics")
 
     st.caption(
-        "Understand injury risks, explore model performance, "
-        "and support informed claims decisions."
+        "Understanding injury risks and machine learning "
+        "performance to support informed decisions."
     )
 
     st.divider()
 
-    # Key performance indicators
-    col1, col2, col3, col4 = st.columns(4)
+    st.header("Project Overview")
 
-    col1.metric("Total Claims", "220,302")
+    # Compact two-by-two KPI layout
+    col1, col2 = st.columns(2)
+
+    col1.metric("Total Claims", f"{total_claims:,}")
     col2.metric("Study Period", "2015–2024")
-    col3.metric("ML Models", "4")
+
+    col3, col4 = st.columns(2)
+
+    col3.metric("Machine Learning Models", "4")
     col4.metric("High-Risk Claims", "1.16%")
 
     st.divider()
 
-    left, right = st.columns([3, 2])
+    st.header("Historical Injury Risk Distribution")
 
-    with left:
-
-        st.subheader("Historical Injury Risk Distribution")
-
-        st.bar_chart(
-            risk_data.set_index("Risk Category")[["Claims"]],
-            color="#376A9E"
-        )
-
-    with right:
-
-        st.subheader("Key Findings")
-
-        st.success(
-            "77.22% of historical claims fall into "
-            "the low-risk category."
-        )
-
-        st.warning(
-            "21.62% fall into the moderate-risk category."
-        )
-
-        st.error(
-            "1.16% fall into the high-risk category."
-        )
-
-        st.write(
-            "Although high-risk claims represent a small "
-            "portion of the dataset, identifying them is "
-            "an important modeling objective."
-        )
+    # Color-coded horizontal bars
+    display_risk_chart(risk_data)
 
     st.divider()
 
-    st.subheader("Business Value")
+    st.header("Key Findings")
 
-    col1, col2, col3 = st.columns(3)
+    st.markdown("""
+    <div class="risk-card low-risk">
+        <strong>77.22% — Low Risk</strong><br>
+        Most historical claims fall into the low-risk category.
+    </div>
 
-    with col1:
-        st.markdown("#### 🔍 Risk Identification")
-        st.write(
-            "Explore patterns associated with potentially "
-            "higher-risk workplace injuries."
-        )
+    <div class="risk-card moderate-risk">
+        <strong>21.62% — Moderate Risk</strong><br>
+        Approximately one in five claims contains one
+        of the two injury risk indicators.
+    </div>
 
-    with col2:
-        st.markdown("#### 📊 Model Evaluation")
-        st.write(
-            "Compare machine learning approaches and "
-            "understand their predictive strengths."
-        )
+    <div class="risk-card high-risk">
+        <strong>1.16% — High Risk</strong><br>
+        High-risk claims are uncommon, creating a
+        significant class imbalance challenge.
+    </div>
+    """, unsafe_allow_html=True)
 
-    with col3:
-        st.markdown("#### 🎯 Decision Support")
-        st.write(
-            "Provide analytical insights to support "
-            "professional claims review."
-        )
+    st.header("Business Value")
+
+    st.markdown("""
+    **Risk Identification**
+
+    Understand patterns associated with higher-risk
+    workplace injuries.
+
+    **Model Evaluation**
+
+    Compare machine learning approaches and their
+    ability to identify different risk categories.
+
+    **Decision Support**
+
+    Provide analytical insights to support professional
+    claims review.
+    """)
 
     st.info(
         "Risk categories are engineered injury indicators, "
         "not estimates of actual financial claim severity."
     )
 
-# --------------------------------------------------
-# PAGE 2: Injury Risk Analysis
-# --------------------------------------------------
-elif page == "📈 Injury Risk Analysis":
+
+# ==================================================
+# 7. INJURY RISK ANALYSIS
+# ==================================================
+
+elif page == "Injury Risk Analysis":
 
     st.title("Injury Risk Analysis")
 
@@ -195,55 +449,78 @@ elif page == "📈 Injury Risk Analysis":
         "risk categories."
     )
 
-    # Interactive risk category filter
+    # Interactive category selection
     selected_risks = st.multiselect(
-        "Select risk categories",
+        "Select injury risk categories",
         options=["Low", "Moderate", "High"],
         default=["Low", "Moderate", "High"]
     )
 
     filtered_data = risk_data[
         risk_data["Risk Category"].isin(selected_risks)
-    ]
+    ].copy()
 
     if filtered_data.empty:
 
-        st.warning("Please select at least one risk category.")
+        st.warning(
+            "Please select at least one risk category."
+        )
 
     else:
 
-        col1, col2 = st.columns(2)
+        selected_claims = filtered_data["Claims"].sum()
 
-        col1.metric(
+        selected_percentage = (
+            selected_claims / total_claims * 100
+        )
+
+        # Vertically stacked KPI cards
+        st.metric(
             "Selected Claims",
-            f"{filtered_data['Claims'].sum():,}"
+            f"{selected_claims:,}"
         )
 
-        col2.metric(
+        st.metric(
             "Share of All Claims",
-            f"{filtered_data['Percentage'].sum():.2f}%"
+            f"{selected_percentage:.2f}%"
         )
 
-        # Allow users to switch between counts and percentages
+        st.divider()
+
+        st.header("Risk Distribution")
+
         display_metric = st.radio(
-            "Display by",
-            ["Claims", "Percentage"],
+            "Display results by",
+            ["Percentage", "Claims"],
             horizontal=True
         )
 
-        st.bar_chart(
-            filtered_data.set_index("Risk Category")[
-                [display_metric]
-            ],
-            color="#376A9E"
-        )
-
-        st.dataframe(
+        # Display filtered horizontal chart
+        display_risk_chart(
             filtered_data,
-            hide_index=True,
-            use_container_width=True
+            display_metric
         )
 
+        st.divider()
+
+        st.header("Risk Summary")
+
+        # Format values for readable presentation
+        formatted_data = filtered_data.copy()
+
+        formatted_data["Claims"] = (
+            formatted_data["Claims"]
+            .map(lambda x: f"{x:,}")
+        )
+
+        formatted_data["Percentage"] = (
+            formatted_data["Percentage"]
+            .map(lambda x: f"{x:.2f}%")
+        )
+
+        display_table(formatted_data)
+
+        # Download selected risk summary
         st.download_button(
             label="⬇ Download Risk Summary",
             data=filtered_data.to_csv(index=False),
@@ -253,66 +530,50 @@ elif page == "📈 Injury Risk Analysis":
 
     st.divider()
 
-    st.subheader("Understanding Risk Categories")
+    display_risk_definitions()
 
-    col1, col2, col3 = st.columns(3)
 
-    with col1:
-        st.success("**Low Risk**")
-        st.write(
-            "Neither fracture nor multiple-body-part "
-            "injury indicator is present."
-        )
+# ==================================================
+# 8. MODEL COMPARISON
+# ==================================================
 
-    with col2:
-        st.warning("**Moderate Risk**")
-        st.write(
-            "Either fracture or multiple-body-part "
-            "injury indicator is present."
-        )
-
-    with col3:
-        st.error("**High Risk**")
-        st.write(
-            "Both fracture and multiple-body-part "
-            "injury indicators are present."
-        )
-
-# --------------------------------------------------
-# PAGE 3: Model Comparison
-# --------------------------------------------------
-elif page == "🤖 Model Comparison":
+elif page == "Model Comparison":
 
     st.title("Machine Learning Model Comparison")
 
-    st.caption(
-        "Explore previously reported validation performance."
+    st.write(
+        "Compare the reported validation performance "
+        "of four machine learning models."
     )
 
-    # Allow users to choose models
+    # Select models
     selected_models = st.multiselect(
         "Select models to compare",
         options=results["Model"].tolist(),
         default=results["Model"].tolist()
     )
 
+    # Select evaluation metric
+    metric = st.selectbox(
+        "Choose a performance metric",
+        [
+            "Balanced Accuracy (%)",
+            "Accuracy (%)"
+        ]
+    )
+
     filtered_results = results[
         results["Model"].isin(selected_models)
-    ]
-
-    # Allow users to choose evaluation metrics
-    metric = st.selectbox(
-        "Choose an evaluation metric",
-        ["Accuracy (%)", "Balanced Accuracy (%)"]
-    )
+    ].copy()
 
     if filtered_results.empty:
 
-        st.warning("Please select at least one model.")
+        st.warning(
+            "Please select at least one model."
+        )
 
     else:
 
-        # Rank selected models by chosen metric
         ranked_results = filtered_results.sort_values(
             metric,
             ascending=False
@@ -320,32 +581,43 @@ elif page == "🤖 Model Comparison":
 
         best_model = ranked_results.iloc[0]
 
-        col1, col2 = st.columns(2)
-
-        col1.metric(
+        st.metric(
             "Highest-Scoring Selected Model",
             best_model["Model"]
         )
 
-        col2.metric(
+        st.metric(
             metric,
             f"{best_model[metric]:.2f}%"
         )
 
-        st.subheader("Performance Visualization")
+        st.divider()
 
-        st.bar_chart(
-            ranked_results.set_index("Model")[[metric]],
-            color="#376A9E"
-        )
+        st.header("Performance Comparison")
 
-        st.subheader("Detailed Performance Results")
-
-        st.dataframe(
+        # Horizontal bars with readable metric labels
+        display_model_chart(
             ranked_results,
-            hide_index=True,
-            use_container_width=True
+            metric
         )
+
+        st.divider()
+
+        st.header("Detailed Results")
+
+        formatted_results = ranked_results.copy()
+
+        for column in [
+            "Accuracy (%)",
+            "Balanced Accuracy (%)"
+        ]:
+
+            formatted_results[column] = (
+                formatted_results[column]
+                .map(lambda x: f"{x:.2f}%")
+            )
+
+        display_table(formatted_results)
 
         st.download_button(
             label="⬇ Download Model Comparison",
@@ -356,47 +628,56 @@ elif page == "🤖 Model Comparison":
 
     st.divider()
 
-    st.subheader("Understanding the Metrics")
+    st.header("Model Interpretation")
+
+    st.info(
+        "XGBoost achieved the highest reported balanced "
+        "accuracy at 58.72%, while the Neural Network "
+        "achieved the highest reported overall accuracy "
+        "at 63.37%."
+    )
+
+    st.subheader("Understanding Performance Metrics")
 
     with st.expander("What is Accuracy?"):
+
         st.write(
             "Accuracy measures the percentage of all "
             "predictions that are correct."
         )
 
     with st.expander("What is Balanced Accuracy?"):
+
         st.write(
             "Balanced accuracy gives equal importance "
-            "to each risk category by averaging their recall."
+            "to each risk category by averaging recall "
+            "across the categories."
         )
 
     with st.expander("Why does class imbalance matter?"):
+
         st.write(
             "Most historical claims belong to the low-risk "
-            "category. A model can achieve relatively high "
-            "overall accuracy while performing poorly on "
-            "less common high-risk claims."
+            "category. Overall accuracy alone may therefore "
+            "hide poor performance on less common "
+            "high-risk claims."
         )
 
-    st.info(
-        "XGBoost achieved the highest reported balanced "
-        "accuracy, while the Neural Network achieved the "
-        "highest reported overall accuracy."
-    )
-
     st.caption(
-        "Results are preliminary validation metrics and "
-        "remain subject to final reconciliation."
+        "The displayed validation results are preliminary "
+        "and remain subject to final reconciliation."
     )
 
-# --------------------------------------------------
-# PAGE 4: About the Project
-# --------------------------------------------------
-elif page == "ℹ️ About the Project":
+
+# ==================================================
+# 9. ABOUT THE PROJECT
+# ==================================================
+
+elif page == "About the Project":
 
     st.title("About the Project")
 
-    st.subheader("Research Objective")
+    st.header("Research Objective")
 
     st.write(
         "This research investigates how machine learning "
@@ -404,24 +685,47 @@ elif page == "ℹ️ About the Project":
         "classification using historical claims data."
     )
 
-    st.subheader("Dataset")
+    st.divider()
+
+    st.header("Dataset")
 
     st.write(
         "The study uses Oregon Workers' Compensation "
-        "Record-Level Claims data, containing 220,302 "
-        "records and 31 original variables."
+        "Record-Level Claims data."
     )
 
-    st.subheader("Machine Learning Approaches")
+    st.metric("Historical Claims", f"{total_claims:,}")
+
+    st.metric("Original Variables", "31")
+
+    st.metric("Claim Reference Years", "2015–2024")
+
+    st.divider()
+
+    st.header("Machine Learning Approaches")
 
     st.markdown("""
-    - Logistic Regression
-    - Random Forest
-    - XGBoost
-    - Neural Network
+    - **Logistic Regression:** Interpretable baseline model.
+    - **Random Forest:** Ensemble learning approach.
+    - **XGBoost:** Gradient-boosted decision trees.
+    - **Neural Network:** Nonlinear learning approach.
     """)
 
-    st.subheader("Responsible Use and Limitations")
+    st.divider()
+
+    st.header("Application Features")
+
+    st.markdown("""
+    - Interactive executive overview.
+    - Historical injury risk analysis.
+    - Model performance comparison.
+    - Downloadable analytical summaries.
+    - User-friendly visualizations.
+    """)
+
+    st.divider()
+
+    st.header("Responsible Use and Limitations")
 
     st.write(
         "The engineered risk categories are injury-based "
@@ -430,28 +734,40 @@ elif page == "ℹ️ About the Project":
     )
 
     st.write(
-        "This dashboard supports research and analytical "
-        "exploration. It should not replace professional "
-        "claims judgment or determine claim eligibility."
+        "This application supports analytical exploration "
+        "and does not generate individual claim predictions "
+        "or replace professional claims judgment."
     )
 
-    st.subheader("Project Information")
+    st.divider()
 
-    st.write("University of San Diego")
-    st.write("Master of Science in Applied Data Science")
-    st.write("ADS 599 — Capstone Project")
+    st.header("Project Information")
+
+    st.markdown("""
+    **University of San Diego**
+
+    Master of Science in Applied Data Science
+
+    ADS 599 — Capstone Project
+    """)
 
     st.markdown(
         "[Explore the Project Repository]"
-        "(https://github.com/Sushma-Kafle/ADS-599-Capstone-Project)"
+        "(https://github.com/Sushma-Kafle/"
+        "ADS-599-Capstone-Project)"
     )
 
-# --------------------------------------------------
-# Dashboard Footer
-# --------------------------------------------------
+
+# ==================================================
+# 10. DASHBOARD FOOTER
+# ==================================================
+
 st.divider()
 
 st.caption(
-    "Workers' Compensation Risk Analytics | "
+    "Workers' Compensation Risk Analytics"
+)
+
+st.caption(
     "University of San Diego | ADS 599 Capstone Project"
 )
