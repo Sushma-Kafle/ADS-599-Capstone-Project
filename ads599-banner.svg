@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="450" viewBox="0 0 720 225">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0B1C32"/><stop offset="100%" stop-color="#173F60"/></linearGradient></defs>
+<rect width="720" height="225" rx="12" fill="url(#bg)"/>
+<g stroke="#79C7E3" stroke-width=".6" opacity=".12"><path d="M470 0L360 225 M500 0L390 225 M530 0L420 225 M560 0L450 225 M590 0L480 225 M620 0L510 225 M650 0L540 225 M680 0L570 225 M710 0L600 225"/></g>
+<g fill="none" stroke="#6BC5DF" stroke-width="1.4" opacity=".5"><path d="M560 40 L625 65 L660 115 L600 175 L535 145 L520 85 Z M560 40 L600 175 M625 65 L535 145 M520 85 L660 115 M560 40 L660 115"/></g>
+<g fill="#83D4EA"><circle cx="560" cy="40" r="4.5"/><circle cx="625" cy="65" r="4.5"/><circle cx="660" cy="115" r="4.5"/><circle cx="600" cy="175" r="4.5"/><circle cx="535" cy="145" r="4.5"/><circle cx="520" cy="85" r="4.5"/></g>
+<g font-family="Arial, Helvetica, sans-serif"><rect x="32" y="27" width="174" height="23" rx="4" fill="#25546D"/><text x="43" y="42" font-size="10" font-weight="bold" letter-spacing="1.4" fill="#B7E5F2">ADS 599 • CAPSTONE</text>
+<g fill="white" font-weight="bold" font-size="28"><text x="32" y="86">Predicting Workers’</text><text x="32" y="119">Compensation Claim Severity</text><text x="32" y="152">Using Machine Learning</text></g>
+<rect x="32" y="169" width="55" height="3" fill="#71C9E0"/><text x="32" y="190" fill="#B5D6E7" font-size="12">Risk Analytics • Predictive Modeling • Decision Support</text><text x="32" y="209" fill="#8BA9C0" font-size="10">MASTER OF APPLIED DATA SCIENCE | UNIVERSITY OF SAN DIEGO</text></g></svg>
