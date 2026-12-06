@@ -26,7 +26,7 @@ Master of Applied Data Science · University of San Diego
 
 ## 🎯 At a Glance
 
-Can machine learning support the identification of potentially higher-risk workers' compensation claims using historical injury, occupational, and employment characteristics?
+Can machine learning support the identification of potentially higher-risk workers' compensation claims using historical injury, occupational and employment characteristics?
 
 This project investigates four machine learning approaches to classify engineered injury risk categories and translates research findings into an interactive web-based analytical tool.
 
@@ -38,7 +38,7 @@ This project investigates four machine learning approaches to classify engineere
 
 ## 💼 Business Impact
 
-Workers' compensation claims present significant operational and financial challenges for employers, insurance organizations, and claims management professionals.
+Workers' compensation claims present significant operational and financial challenges for employers, insurance organizations and claims management professionals.
 
 This research explores how machine learning can support:
 
@@ -90,7 +90,7 @@ The study utilizes publicly available **Oregon Workers' Compensation Record-Leve
 
 ## 📊 Exploratory Data Analysis
 
-Exploratory analysis was conducted to assess data quality, identify occupational injury patterns, examine temporal trends, and evaluate the distribution of the engineered target variable.
+Exploratory analysis was conducted to assess data quality, identify occupational injury patterns, examine temporal trends and evaluate the distribution of the engineered target variable.
 
 ### Key Findings
 
@@ -136,7 +136,7 @@ Additional feature engineering included:
 - Categorical variable preparation.
 - Exclusion of target-defining variables to mitigate data leakage.
 
-> The engineered target represents an injury-based risk proxy rather than actual financial claim severity, claim reserves, or clinical severity.
+> The engineered target represents an injury-based risk proxy rather than actual financial claim severity, claim reserves or clinical severity.
 
 ---
 
@@ -181,7 +181,7 @@ The Logistic Regression and XGBoost experiments employ a stratified 70/15/15 dat
 | Validation | 33,045 | 15% |
 | Testing | 33,046 | 15% |
 
-Preprocessing includes categorical encoding, numerical scaling, missing-value handling, and training-based class weighting.
+Preprocessing includes categorical encoding, numerical scaling, missing-value handling and training-based class weighting.
 
 Preprocessing transformations are fitted exclusively on training data to mitigate data leakage.
 
