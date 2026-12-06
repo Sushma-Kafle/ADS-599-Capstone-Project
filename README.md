@@ -342,7 +342,7 @@ ADS 599 — Applied Data Science Capstone
 
 Developed as a collaborative capstone research project for the University of San Diego Master of Applied Data Science program.
 
-Acknowledgment is extended to the Oregon Department of Consumer and Business Services for providing publicly available workers' compensation data and to the open-source data science community for the computational tools supporting this research.
+Acknowledgment is extended to the Oregon Department of Consumer and Business Services for providing publicly available workers' compensation data and to the open-source data science community for the computational tools supporting this research. AI assistance supported troubleshooting, documentation and technical outputs were reviewed during project development.
 
 ---
 
