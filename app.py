@@ -187,55 +187,42 @@ def display_risk_chart(data, metric="Percentage"):
         percentage = row["Percentage"]
         color = risk_colors[category]
 
-        if metric == "Claims":
-            value = f"{claims:,} claims"
-            width = claims / total_claims * 100
-        else:
-            value = f"{percentage:.2f}%"
-            width = percentage
+        value = (
+            f"{claims:,} claims"
+            if metric == "Claims"
+            else f"{percentage:.2f}%"
+        )
 
-        st.markdown(f"""
-        <div style="
-            margin-top: 16px;
-            margin-bottom: 20px;
-        ">
-
-            <div style="
-                display: flex;
-                justify-content: space-between;
-                font-size: 20px;
-                font-weight: 600;
-            ">
-                <span>{category} Risk</span>
-                <span>{value}</span>
-            </div>
-
-            <div style="
-                background-color: #E8EDF2;
-                height: 30px;
-                border-radius: 5px;
-                margin-top: 8px;
-            ">
-
-                <div style="
-                    width: {width}%;
-                    height: 30px;
-                    background-color: {color};
-                    border-radius: 5px;
-                ">
+        # Render HTML directly without Markdown parsing
+        st.html(f"""
+            <div style="margin:16px 0 20px;">
+                <div style="display:flex;
+                    justify-content:space-between;
+                    font-size:20px;
+                    font-weight:600;">
+                    <span>{category} Risk</span>
+                    <span>{value}</span>
                 </div>
 
-            </div>
+                <div style="background:#E8EDF2;
+                    height:30px;
+                    border-radius:5px;
+                    margin-top:8px;">
 
-            <div style="
-                font-size: 16px;
-                margin-top: 5px;
-            ">
-                {claims:,} claims | {percentage:.2f}% of all claims
-            </div>
+                    <div style="width:{percentage}%;
+                        height:30px;
+                        background:{color};
+                        border-radius:5px;">
+                    </div>
+                </div>
 
-        </div>
-        """, unsafe_allow_html=True)
+                <div style="font-size:16px;
+                    margin-top:5px;">
+                    {claims:,} claims |
+                    {percentage:.2f}% of all claims
+                </div>
+            </div>
+        """)
 
 
 # Display horizontal bars for model performance
@@ -278,26 +265,25 @@ def display_risk_definitions():
 
     st.subheader("Understanding Risk Categories")
 
-    st.markdown("""
-    <div class="risk-card low-risk">
-        <strong>Low Risk</strong><br>
-        Neither fracture nor multiple-body-part injury
-        indicator is present.
-    </div>
+    st.html("""
+        <div class="risk-card low-risk">
+            <strong>Low Risk</strong><br>
+            Neither fracture nor multiple-body-part
+            injury indicator is present.
+        </div>
 
-    <div class="risk-card moderate-risk">
-        <strong>Moderate Risk</strong><br>
-        Either fracture or multiple-body-part injury
-        indicator is present.
-    </div>
+        <div class="risk-card moderate-risk">
+            <strong>Moderate Risk</strong><br>
+            Either fracture or multiple-body-part
+            injury indicator is present.
+        </div>
 
-    <div class="risk-card high-risk">
-        <strong>High Risk</strong><br>
-        Both fracture and multiple-body-part injury
-        indicators are present.
-    </div>
-    """, unsafe_allow_html=True)
-
+        <div class="risk-card high-risk">
+            <strong>High Risk</strong><br>
+            Both fracture and multiple-body-part
+            injury indicators are present.
+        </div>
+    """)
 
 # ==================================================
 # 5. SIDEBAR NAVIGATION
