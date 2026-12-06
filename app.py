@@ -1,6 +1,6 @@
-
 import streamlit as st
 import pandas as pd
+import textwrap
 
 # ==================================================
 # 1. PAGE CONFIGURATION
@@ -251,43 +251,26 @@ def display_model_chart(data, metric):
         model = row["Model"]
         value = row[metric]
 
-        st.markdown(f"""
-        <div style="
-            margin-top: 16px;
-            margin-bottom: 22px;
-        ">
+        # Render model performance bars
+        html = f"""
+<div style="margin:16px 0 22px;">
+<div style="display:flex; justify-content:space-between; font-size:20px; font-weight:600;">
+<span>{model}</span>
+<span>{value:.2f}%</span>
+</div>
+<div style="background-color:#E8EDF2; height:30px; border-radius:5px; margin-top:8px;">
+<div style="width:{value}%; height:30px; background-color:#376A9E; border-radius:5px;"></div>
+</div>
+</div>
+"""
 
-            <div style="
-                display: flex;
-                justify-content: space-between;
-                font-size: 19px;
-                font-weight: 600;
-            ">
-                <span>{model}</span>
-                <span>{value:.2f}%</span>
-            </div>
-
-            <div style="
-                background-color: #E8EDF2;
-                height: 30px;
-                border-radius: 5px;
-                margin-top: 8px;
-            ">
-
-                <div style="
-                    width: {value}%;
-                    height: 30px;
-                    background-color: #376A9E;
-                    border-radius: 5px;
-                ">
-                </div>
-
-            </div>
-
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(
+            textwrap.dedent(html).strip(),
+            unsafe_allow_html=True
+        )
 
     st.caption("Bar scale: 0–100%")
+   
 
 
 # Display definitions of the three risk categories
