@@ -153,7 +153,7 @@ results = pd.DataFrame({
         "Neural Network"
     ],
     "Accuracy (%)": [61.25, 60.32, 55.11, 63.37],
-    "Balanced Accuracy (%)": [54.78, 58.72, 50.80, 41.49]
+    "Balanced Accuracy (%)": [54.78, 58.72, 56.05, 41.74]
 })
 
 
