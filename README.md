@@ -24,7 +24,15 @@ Master of Applied Data Science · University of San Diego
 
 ---
 
+## Abstract
+
+This study explored the use of machine learning to classify injury risk in workers’ compensation claims using the Oregon Workers’ Compensation Record-Level Claims dataset. The dataset contained 220,302 records, which were used to develop an exploratory three-category injury risk classification consisting of Low, Moderate and High risk. Four machine learning models were evaluated: Logistic Regression, XGBoost, Random Forest and Neural Network. Data preprocessing, feature engineering and model evaluation were performed to identify patterns in historical claim characteristics. The models were compared using validation accuracy, balanced accuracy and macro F1 score to account for class imbalance. Results showed that the Neural Network achieved the highest overall accuracy of 62.55%, while XGBoost achieved the highest balanced accuracy of 58.72%. Logistic Regression produced the highest macro F1 score of 0.4083, indicating that different models performed better depending on the evaluation metric. Although the findings demonstrated the potential of machine learning to identify patterns in injury characteristics, the models had difficulty consistently identifying less common risk categories. Additionally, the dataset did not contain actual claim costs or reserves, limiting the ability to predict financial claim severity. Overall, the study provides an exploratory framework for understanding injury risk classification and highlights the importance of improved data availability and further model validation before practical implementation.
+
+---
+
 ## Table of Contents
+
+- [Abstract](#abstract)
 
 - [Executive Summary](#executive-summary)
 - [Business Background](#business-background)
