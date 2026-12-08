@@ -24,7 +24,33 @@ Master of Applied Data Science · University of San Diego
 
 ---
 
-## 🎯 At a Glance
+## Table of Contents
+
+- [Executive Summary](#executive-summary)
+- [Business Background](#business-background)
+- [Problem Statement](#problem-statement)
+- [Summary of Findings](#summary-of-findings)
+- [Business Questions](#business-questions)
+- [Scope of Analysis](#scope-of-analysis)
+- [Analytical Approach](#analytical-approach)
+- [Exploratory Data Analysis](#exploratory-data-analysis)
+- [Feature Engineering](#feature-engineering)
+- [Model Evaluation](#model-evaluation)
+- [Key Findings and Visualizations](#key-findings-and-visualizations)
+- [Limitations](#limitations)
+- [Solution Details](#solution-details)
+- [Concluding Summary](#concluding-summary)
+- [Call to Action and Future Directions](#call-to-action-and-future-directions)
+- [Tools & Technologies](#tools--technologies)
+- [Run the Application](#run-the-application)
+- [Repository Navigation](#repository-navigation)
+- [Project Contributors](#project-contributors)
+- [Acknowledgments](#acknowledgments)
+
+
+---
+
+## Executive Summary
 
 Can machine learning support the identification of potentially higher-risk workers' compensation claims using historical injury, occupational and employment characteristics?
 
@@ -36,7 +62,7 @@ This project investigates four machine learning approaches to classify engineere
 
 ---
 
-## 💼 Business Impact
+## Business Background
 
 Workers' compensation claims present significant operational and financial challenges for employers, insurance organizations and claims management professionals.
 
@@ -52,7 +78,36 @@ The project demonstrates how historical claims data can be transformed into mean
 
 ---
 
-## 🔎 Research Questions
+## Problem Statement
+
+Workers' compensation professionals face challenges in
+identifying potentially higher-risk injury claims.
+
+This research investigates whether historical injury,
+occupational, demographic and employment characteristics
+can support the classification of engineered injury risk
+categories using machine learning.
+
+Actual financial claim severity is not available in the
+dataset. Therefore, an injury-based risk proxy is used
+instead of observed claim costs.
+
+---
+
+## Summary of Findings
+
+- High-risk claims represent only 1.16% of historical records.
+- Logistic Regression achieved the highest Macro F1-score.
+- XGBoost achieved the highest balanced accuracy.
+- Neural Network achieved the highest overall accuracy.
+- Overall accuracy alone is insufficient for evaluating
+  imbalanced injury risk categories.
+- The interactive dashboard makes research findings
+  accessible to stakeholders.
+
+---
+
+## Business Questions
 
 1. Can machine learning effectively classify workers' compensation claims into engineered injury risk categories?
 2. Which modeling approaches provide the strongest performance across imbalanced risk categories?
@@ -61,7 +116,7 @@ The project demonstrates how historical claims data can be transformed into mean
 
 ---
 
-## 📚 Dataset
+## Scope of Analysis
 
 The study utilizes publicly available **Oregon Workers' Compensation Record-Level Claims** data.
 
@@ -86,61 +141,13 @@ The study utilizes publicly available **Oregon Workers' Compensation Record-Leve
 | Geographic | County of injury |
 | Temporal | Injury year, injury quarter |
 
----
-
-## 📊 Exploratory Data Analysis
-
-Exploratory analysis was conducted to assess data quality, identify occupational injury patterns, examine temporal trends and evaluate the distribution of the engineered target variable.
-
-### Key Findings
-
-- No duplicate records were identified.
-- Sprains and strains represented a substantial proportion of historical injuries.
-- Missing values and nonclassifiable categories required careful preprocessing.
-- The target variable exhibited substantial class imbalance.
-
-### Injury Risk Distribution
-
-| Risk Category | Claims | Percentage |
-|---|---:|---:|
-| 🟢 Low | 170,120 | 77.22% |
-| 🟡 Moderate | 47,620 | 21.62% |
-| 🔴 High | 2,562 | 1.16% |
-| **Total** | **220,302** | **100%** |
-
-The relatively small proportion of high-risk claims highlights the importance of evaluating minority-class performance rather than relying exclusively on overall accuracy.
+The analysis focuses on historical Oregon claims from
+2015–2024. Actual claim costs, reserves and clinical severity
+are outside the scope because these outcomes are unavailable.
 
 ---
 
-## ⚙️ Feature Engineering
-
-The target variable was constructed using two injury-related indicators:
-
-- Fracture indicator
-- Multiple-body-part injury indicator
-
-The engineered risk score is defined as:
-
-**Risk Score = Fracture Indicator + Multiple Body Parts Indicator**
-
-| Risk Score | Classification | Definition |
-|:--:|---|---|
-| 0 | Low | Neither indicator is present |
-| 1 | Moderate | One indicator is present |
-| 2 | High | Both indicators are present |
-
-Additional feature engineering included:
-
-- Industry sector extraction from NAICS codes.
-- Injury year and quarter derivation.
-- Categorical variable preparation.
-- Exclusion of target-defining variables to mitigate data leakage.
-
-> The engineered target represents an injury-based risk proxy rather than actual financial claim severity, claim reserves or clinical severity.
-
----
-
-## 🧠 Methodology
+## Analytical Approach
 
 ```text
 Oregon Workers' Compensation Claims
@@ -194,7 +201,59 @@ Preprocessing transformations are fitted exclusively on training data to mitigat
 
 ---
 
-## 📈 Model Evaluation
+## Exploratory Data Analysis
+
+Exploratory analysis was conducted to assess data quality, identify occupational injury patterns, examine temporal trends and evaluate the distribution of the engineered target variable.
+
+### Key Findings
+
+- No duplicate records were identified.
+- Sprains and strains represented a substantial proportion of historical injuries.
+- Missing values and nonclassifiable categories required careful preprocessing.
+- The target variable exhibited substantial class imbalance.
+
+### Injury Risk Distribution
+
+| Risk Category | Claims | Percentage |
+|---|---:|---:|
+| 🟢 Low | 170,120 | 77.22% |
+| 🟡 Moderate | 47,620 | 21.62% |
+| 🔴 High | 2,562 | 1.16% |
+| **Total** | **220,302** | **100%** |
+
+The relatively small proportion of high-risk claims highlights the importance of evaluating minority-class performance rather than relying exclusively on overall accuracy.
+
+---
+
+## Feature Engineering
+
+The target variable was constructed using two injury-related indicators:
+
+- Fracture indicator
+- Multiple-body-part injury indicator
+
+The engineered risk score is defined as:
+
+**Risk Score = Fracture Indicator + Multiple Body Parts Indicator**
+
+| Risk Score | Classification | Definition |
+|:--:|---|---|
+| 0 | Low | Neither indicator is present |
+| 1 | Moderate | One indicator is present |
+| 2 | High | Both indicators are present |
+
+Additional feature engineering included:
+
+- Industry sector extraction from NAICS codes.
+- Injury year and quarter derivation.
+- Categorical variable preparation.
+- Exclusion of target-defining variables to mitigate data leakage.
+
+> The engineered target represents an injury-based risk proxy rather than actual financial claim severity, claim reserves or clinical severity.
+
+---
+
+## Model Evaluation
 
 Model performance is assessed using metrics appropriate for imbalanced multiclass classification.
 
@@ -207,33 +266,62 @@ Model performance is assessed using metrics appropriate for imbalanced multiclas
 | Macro F1-score | Evaluates precision and recall across classes |
 | Confusion Matrix | Examines classification errors |
 
-### Preliminary Validation Findings
 
-| Model | Accuracy | Balanced Accuracy |
-|---|---:|---:|
-| Logistic Regression | 61.25% | 54.78% |
-| XGBoost | 60.32% | **58.72%** |
-| Neural Network | **63.37%** | 41.49% |
+### Model Validation Results
 
-Random Forest is also included in the research. Its reported results are undergoing final reconciliation.
+| Model | Accuracy | Balanced Accuracy | Macro F1 |
+|---|---:|---:|---:|
+| Logistic Regression | 61.25% | 54.78% | **0.4083** |
+| XGBoost | 60.32% | **58.72%** | 0.4057 |
+| Neural Network | **62.55%** | 41.74% | 0.3948 |
+| Random Forest | 59.41% | 56.05% | 0.3924 |
 
-**Key takeaway:** Preliminary findings demonstrate the importance of balanced accuracy and minority-class recall when evaluating models on substantially imbalanced claims data.
+Logistic Regression achieved the highest Macro F1-score,
+XGBoost achieved the highest balanced accuracy, and the
+Neural Network achieved the highest overall accuracy.
 
-Final model comparisons remain subject to verification under a consistent evaluation framework.
-
----
-
-## 💡 Findings & Interpretation
-
-- **Class imbalance matters:** High-risk claims represent approximately 1.16% of historical records.
-- **Overall accuracy is insufficient:** Models with higher accuracy may perform poorly on minority risk categories.
-- **Nonlinear modeling is valuable:** Preliminary XGBoost results demonstrate the potential of gradient boosting for balanced classification performance.
-- **Interpretability is essential:** Model outcomes should be evaluated in the context of professional claims assessment.
-- **Practical implementation matters:** Research findings are integrated into an interactive analytical application.
+These results demonstrate the importance of evaluating
+multiple performance metrics when comparing models on
+imbalanced claims data.
 
 ---
 
-## 🌐 Interactive Web Application
+## Key Findings and Visualizations
+
+### Injury Risk Distribution
+
+<p align="center">
+  <img src="./images/Risk_Distribution.png" width="750" alt="Injury Risk Distribution">
+</p>
+
+### Injury Risk by Industry
+
+<p align="center">
+  <img src="./images/Risk_injury_by_Industry.png" width="850" alt="Injury Risk by Industry">
+</p>
+
+### Machine Learning Model Performance
+
+<p align="center">
+  <img src="./images/Model_Perfomace.png" width="850" alt="Model Performance Comparison">
+</p>
+
+---
+
+## Limitations
+
+- Substantial imbalance across injury risk categories.
+- Limited representation of high-risk claims.
+- Engineered injury risk labels rather than observed financial severity.
+- Potential limitations in generalizability beyond Oregon.
+- Trade-offs between minority-class recall and precision.
+- Need for further model tuning and independent validation.
+
+Model outcomes should complement rather than replace professional claims judgment.
+
+---
+
+## Solution Details
 
 <div align="center">
 
@@ -271,26 +359,45 @@ It currently supports historical analysis and model performance exploration rath
 
 ---
 
-## ⚠️ Challenges & Limitations
+## Concluding Summary
 
-- Substantial imbalance across injury risk categories.
-- Limited representation of high-risk claims.
-- Engineered injury risk labels rather than observed financial severity.
-- Potential limitations in generalizability beyond Oregon.
-- Trade-offs between minority-class recall and precision.
-- Need for further model tuning and independent validation.
+This study demonstrates the potential of machine learning
+to support workers' compensation injury risk analysis.
 
-Model outcomes should complement rather than replace professional claims judgment.
+The findings highlight the importance of class imbalance,
+appropriate evaluation metrics, and responsible interpretation
+of predictive outcomes.
+
+The interactive analytical dashboard translates research
+findings into accessible insights. However, further validation
+is necessary before applying these models to operational
+claim-level decisions.
 
 ---
 
-## 🛠️ Tools & Technologies
+## Call to Action and Future Directions
+
+Further research should prioritize independent validation,
+minority-class performance and access to observed claim
+severity outcomes before operational implementation.
+
+- Systematic hyperparameter optimization.
+- Additional cross-validation and independent test evaluation.
+- Bootstrap confidence intervals for model performance.
+- Explainable AI and feature importance analysis.
+- Integration of trained models into the web application.
+- Individual claim risk assessment and batch prediction.
+- Validation using additional workers' compensation datasets.
+
+---
+
+## Tools & Technologies
 
 **Python · Pandas · NumPy · Matplotlib · Seaborn · Scikit-learn · XGBoost · Neural Networks · Jupyter Notebook · Streamlit · GitHub**
 
 ---
 
-## 🚀 Run the Application
+## Run the Application
 
 ```bash
 git clone https://github.com/Sushma-Kafle/ADS-599-Capstone-Project.git
@@ -314,19 +421,19 @@ Alternatively, access the deployed application directly:
 
 ---
 
-## 🔭 Future Directions
+## Repository Navigation
 
-- Systematic hyperparameter optimization.
-- Additional cross-validation and independent test evaluation.
-- Bootstrap confidence intervals for model performance.
-- Explainable AI and feature importance analysis.
-- Integration of trained models into the web application.
-- Individual claim risk assessment and batch prediction.
-- Validation using additional workers' compensation datasets.
+| Resource | Description |
+|---|---|
+| [Main Notebook](./Final%20Capstone%20Project%20.ipynb) | Complete end-to-end analytical workflow |
+| [Code Library](./code/) | Organized analytical and modeling notebooks |
+| [Data](./data/) | Dataset source, documentation, and access instructions |
+| [Images](./images/) | Project visuals and illustrations |
+| [Other Materials](./other_materials/) | Supporting research and presentation materials |
 
 ---
 
-## 👥 Project Contributors
+## Project Contributors
 
 | Contributor | Academic Program |
 |---|---|
@@ -338,7 +445,7 @@ ADS 599 — Applied Data Science Capstone
 
 ---
 
-## 🙌 Acknowledgments
+## Acknowledgments
 
 Developed as a collaborative capstone research project for the University of San Diego Master of Applied Data Science program.
 
@@ -353,39 +460,3 @@ Acknowledgment is extended to the Oregon Department of Consumer and Business Ser
 University of San Diego · Applied Data Science · 2026
 
 </div>
-
----
-
-
-## Key Findings and Visualizations
-
-### Injury Risk Distribution
-
-<p align="center">
-  <img src="./images/Risk_Distribution.png" width="750" alt="Injury Risk Distribution">
-</p>
-
-### Injury Risk by Industry
-
-<p align="center">
-  <img src="./images/Risk_injury_by_Industry.png" width="850" alt="Injury Risk by Industry">
-</p>
-
-### Machine Learning Model Performance
-
-<p align="center">
-  <img src="./images/Model_Perfomace.png" width="850" alt="Model Performance Comparison">
-</p>
-
----
-
-## Repository Navigation
-
-| Resource | Description |
-|---|---|
-| [Main Notebook](./Final%20Capstone%20Project%20.ipynb) | Complete end-to-end analytical workflow |
-| [Code Library](./code/) | Organized analytical and modeling notebooks |
-| [Data](./data/) | Dataset source, documentation, and access instructions |
-| [Images](./images/) | Project visuals and illustrations |
-| [Other Materials](./other_materials/) | Supporting research and presentation materials |
-
