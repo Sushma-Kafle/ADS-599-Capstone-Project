@@ -12,13 +12,16 @@
 
 ## Data Access
 
-Download the Oregon Workers' Compensation Record-Level
-Claims dataset and save it as:
+The dataset used in this project is available directly
+in this repository.
 
-data/export.csv
+- **Dataset:** [Download CSV](./export.csv)
+- **Format:** CSV
+- **Records:** 220,302
+- **Variables:** 31
 
-The original dataset is excluded from Git version control
-due to its large file size.
+The dataset is included to support transparency,
+reproducibility, and further analysis.
 
 ## Data Limitations
 
