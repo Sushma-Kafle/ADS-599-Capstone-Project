@@ -356,6 +356,29 @@ University of San Diego · Applied Data Science · 2026
 
 ---
 
+
+## Key Findings and Visualizations
+
+### Injury Risk Distribution
+
+<p align="center">
+  <img src="./images/Risk_Distribution.png" width="750" alt="Injury Risk Distribution">
+</p>
+
+### Injury Risk by Industry
+
+<p align="center">
+  <img src="./images/Risk_injury_by_Industry.png" width="850" alt="Injury Risk by Industry">
+</p>
+
+### Machine Learning Model Performance
+
+<p align="center">
+  <img src="./images/Model_Perfomace.png" width="850" alt="Model Performance Comparison">
+</p>
+
+---
+
 ## Repository Navigation
 
 | Resource | Description |
