@@ -1,7 +1,7 @@
 
 <div align="center">
 
-<img src="./ads599-banner.svg" alt="Predicting Workers' Compensation Claim Severity Using Machine Learning" width="100%" />
+<img src="./images/ads599-banner.svg" alt="Predicting Workers' Compensation Claim Severity Using Machine Learning" width="100%" />
 
 <br/>
 
@@ -353,3 +353,16 @@ Acknowledgment is extended to the Oregon Department of Consumer and Business Ser
 University of San Diego · Applied Data Science · 2026
 
 </div>
+
+---
+
+## Repository Navigation
+
+| Resource | Description |
+|---|---|
+| [Main Notebook](./Final%20Capstone%20Project%20.ipynb) | Complete end-to-end analytical workflow |
+| [Code Library](./code/) | Organized analytical and modeling notebooks |
+| [Data](./data/) | Dataset source, documentation, and access instructions |
+| [Images](./images/) | Project visuals and illustrations |
+| [Other Materials](./other_materials/) | Supporting research and presentation materials |
+
